@@ -14680,7 +14680,7 @@ function bunWatch(){if(!db||bunWatch.on)return;bunWatch.on=1;setInterval(bunBadg
      別の端末で先に保存されていたら(u がちがう)上書きしない
    - 前の分身: ガチャ(装備・キャラ)に使った pt は「使った分 − 1500pt」を返す(0 より下にはしない)。宝箱(未開封の補填なし)・友達対戦・
      週末レイド・スコアアタックの入口は閉じる。それまでにもらった pt と報酬はそのまま残る(記録から数えるので消さない) */
-const CA_ON=true,CA_SRC='ca/arena.html?v=97',CA_DAY=0,CA_REFUND_CUT=1500;
+const CA_ON=true,CA_SRC='ca/arena.html?v=98',CA_DAY=0,CA_REFUND_CUT=1500;
 let caDocs={},caSave=null,caSaveReady=false,caBase=0,caCache={s:null,p:null},caDirty={},caT=0,caQ=Promise.resolve(),caPtQ=Promise.resolve();
 /* (v145) 使った pt は、重ねが上限のキャラで戻った分(crf・krf)を引いた正味。返すのは 正味−1500(0未満は0)、1人 CA_REFUND_MAX まで(山本さん 11/7) */
 function bunSpent(d){if(!d)return 0;return Math.max(0,(+d.gp||0)*100+(+d.g10||0)*900+(+d.cp||0)*100+(+d.c10||0)*900+bunKcCost(d)-(+d.crf||0)-(+d.krf||0))}
@@ -22595,11 +22595,11 @@ const xmMe=()=>{try{return typeof myPlayer==='function'?myPlayer():null}catch(e)
 const xmL=k=>Array.isArray(inv&&inv[k])?inv[k]:[];
 /* ---- カレンダーの中身(仮) ---- */
 const XM_EL=['炎','水','木','光'];
-function xmCal(d){if(d===25)return{pt:1000,tbd:1};if(d===24)return{pt:500,o:5};if(d%5===0)return{tk:1};if(d%5===3)return{m:{expL:2,['orb_'+XM_EL[d%4]]:3}};if(d%5===2)return{o:3};
-  return{pt:100+50*Math.round((d-1)/24*4)}}
+function xmCal(d){if(d===25)return{pt:5000};if(d===24)return{pt:800,o:5};if(d%5===0)return{tk:d===20?2:1};if(d%5===3)return{m:{expL:3,['orb_'+XM_EL[d%4]]:5}};if(d%5===2)return{o:4};
+  return{pt:150+50*Math.round((d-1)/24*5)}}/* (12/7) 山本さん「もう少し多く」・25日目は 5000pt */
 /* ---- 飾りのもらい方(仮)と段階報酬(仮) ---- */
-const XM_ORN={rate:1,tcg:1,cpu:1,arena:3/* 3回で1個 */,raid:2},XM_CAP=0/* 1日の上限(0 = なし)。山本さんの返事待ち */,XM_MAX=30;
-const XM_TIER=[{n:5,pt:200},{n:10,m:{expL:3}},{n:15,tk:1},{n:20,pt:500},{n:25,tk:2},{n:30,pt:1000,star:1}];
+const XM_ORN={rate:1,tcg:1,cpu:1,arena:3/* 3回で1個 */,raid:2},XM_CAP=0/* 1日の上限なし(山本さん 12/7) */,XM_MAX=30;
+const XM_TIER=[{n:5,pt:300},{n:10,m:{expL:5}},{n:15,tk:1},{n:20,pt:800},{n:25,tk:3},{n:30,pt:2000,star:1}];/* (12/7) もう少し多く */
 const XM_KIND=[['赤い玉','#d8324a'],['金の玉','#f2c25a'],['銀の玉','#d7dde8'],['青い玉','#3d7fe0'],['星','#ffd76a'],['鈴','#e8b04a'],['キャンディ','#f25a6a'],['プレゼント','#c8283c']];
 /* ---- 数える ---- */
 let xmMemo={k:'',v:null};
@@ -22635,7 +22635,7 @@ function xmCpuWin(r){if(!xmOn()||!r||r.pvp||r.w!=='win'||!db||!invFor)return;con
   db.doc('inv/'+invFor).set({[XMK.c]:L},{merge:true}).catch(()=>{});setTimeout(()=>xmToast('TCGのCPUに勝利'),3200)}
 function xmArena(raid){const me=xmMe();if(!xmOn()||!db||!me||!invLoaded||invFor!==me.id)return;const L=xmL(XMK.a).concat([now()*2+(raid?1:0)]).slice(-600);inv=Object.assign({},inv,{[XMK.a]:L});xmMemo.k='';
   db.doc('inv/'+me.id).set({[XMK.a]:L},{merge:true}).catch(()=>{})}
-try{if(window.CAHOST){const g0=CAHOST.gb;CAHOST.gb=(k,n)=>{try{g0&&g0(k,n)}catch(e){}try{xmArena(false)}catch(e){}};CAHOST.xmRaid=()=>{try{xmArena(true)}catch(e){}};CAHOST.xmOn=()=>{try{return xmOn()}catch(e){return false}};
+try{if(window.CAHOST){const g0=CAHOST.gb;CAHOST.gb=(k,n)=>{try{g0&&g0(k,n)}catch(e){}try{xmArena(false)}catch(e){}};CAHOST.xmRaid=()=>{try{xmArena(true)}catch(e){}};CAHOST.xmOn=()=>{try{return xmOn()}catch(e){return false}};CAHOST.xmWk=()=>{try{const t0=xmT0(),t1=xmT1();return Math.max(0,Math.min(2,Math.floor((xmNow()-t0)/((t1-t0)/3))))}catch(e){return 0}};/* (12/7) 限定降臨のボスは期間を3つに分けて順に */
   /* 分身の素材は、分身を開いたときにプレゼント箱へ(管理者の配布と同じ仕組み)。お試し版は本番と同じセーブなので送らない */
   const a0=CAHOST.adj;CAHOST.adj=()=>{let L=[];try{L=a0?a0():[]}catch(e){}try{if(!XM_PV)for(const x of xmL('xmg'))L.push({id:'xm-'+x.id,g:1,m:x.m,why:'クリスマスイベント'})}catch(e){}return L}}}catch(e){console.warn('xm host',e)}
 /* 対戦の飾り: 増えたら小さなお知らせ */

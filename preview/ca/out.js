@@ -24,9 +24,11 @@ const CHARS = [
   ...['garou', 'mizuchi', 'mokuren', 'seres'].map(k => { const r = A.ROSTER[k]; return { id: k, name: r.name, el: r.el, rar: 5, hp: r.hp0, atk: r.atk0, battle: true, evoName: r.name + '(進化)', drop: r.drop }; }),
   /* (11/10) ゲームバカイベントのゲーマー女子。lim = 限定ガチャだけ(英雄召喚には出ない)。ソラは降臨の化身 */
   ...['gbpro', 'gbsnp', 'gbrhy', 'gbret', 'gbfgt', 'gbhea', 'gbstr', 'gbpzl'].map(k => { const r = A.ROSTER[k]; return Object.assign({ id: k, name: r.name, el: r.el, rar: r.rar, hp: r.hp0, atk: r.atk0, battle: true }, r.rar === 5 ? { evoName: r.name + '(進化)' } : {}, r.drop ? { drop: r.drop } : { lim: 1 }); }),
+  /* (12/7) クリスマスイベントの7人。lim = 限定ガチャだけ。ノクスは降臨「ブラックサンタ」の化身 */
+  ...['xmrou', 'xmshi', 'xmkar', 'xmcoo', 'xmrud', 'xmneo', 'xmnox'].map(k => { const r = A.ROSTER[k]; return Object.assign({ id: k, name: r.name, el: r.el, rar: r.rar, hp: r.hp0, atk: r.atk0, battle: true }, r.rar === 5 ? { evoName: r.name + '(進化)' } : {}, r.drop ? { drop: r.drop } : { lim: 1 }); }),
 ];
 /* ゲーマー女子の二つ名(キャラ画面などで使う) */
-const GB_TITLE = { gbret: 'ドット森の妖精', gbsnp: '蒼眼の狙撃姫', gbfgt: '紅蓮の拳姫', gbrhy: '天奏の歌姫', gbhea: '森癒の賢者', gbstr: '爆盛り配信姫', gbpro: '孤高の電脳覇者', gbpzl: '蒼き解答者' };
+const GB_TITLE = { gbret: 'ドット森の妖精', gbsnp: '蒼眼の狙撃姫', gbfgt: '紅蓮の拳姫', gbrhy: '天奏の歌姫', gbhea: '森癒の賢者', gbstr: '爆盛り配信姫', gbpro: '孤高の電脳覇者', gbpzl: '蒼き解答者', xmrou: '聖夜を灯す燭姫', xmshi: '氷華の聖歌隊', xmkar: '祝福の鐘姫', xmnox: '聖夜を奪う者', xmcoo: 'ジンジャーの焼き菓子屋', xmrud: '暖炉番のトナカイ娘', xmneo: 'イルミの点灯係' };
 const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
 const LEAD = Object.fromEntries(Object.values(A.ROSTER).map(a => [a.key, a.ln]));
 const OLDID = { t40: 'kagura', t41: 'yomogi', t42: 'minamo', t43: 'lux', t30: 'hinoko', t31: 'kurumi', t32: 'nagi', t33: 'kirara' };
@@ -55,8 +57,10 @@ const ABIL = {
   killGuard: { n: '番人キラー', d: '中ボスへのダメージ1.5倍' },
   /* (11/10) ゲームバカイベント */
   antiGlitch: { n: 'グリッチ無効', d: 'グリッチゾーンに入っても向きが曲がらない' }, killGacha: { n: '魔神キラー', d: 'ガチャ魔神(ゲームバカの限定降臨)へのダメージ2倍' },
+  /* (12/7) クリスマスの限定降臨 */
+  antiLight: { n: '電飾無効', d: '電飾の柵に触れてもしびれない(ダメージを受けない)' }, antiShadow: { n: '影無効', d: '影の煙に入っても攻撃が弱くならない' },
 };
-const CABIL = { gbpro: ['antiGlitch', 'killGacha'], gbsnp: ['antiFog', 'antiGlitch'], gbrhy: ['killGacha', 'regen'], gbpzl: ['antiGlitch', 'killGacha'], gbret: ['antiGlitch'], gbfgt: ['killGacha'], gbhea: ['antiFog'], gbstr: ['antiBomb'], garou: ['killTree', 'crit'], mizuchi: ['killBeast', 'guard'], mokuren: ['killDragon', 'regen'], seres: ['killGuard', 'antiAnchor'], beni: ['antiBomb', 'crit'], shion: ['guard', 'regen'], ibara: ['antiFog', 'shellBreak'], lumie: ['bossKiller', 'antiAnchor'], pom: ['antiBomb'], pukuru: ['guard'], futa: ['antiAnchor'], tomori: ['regen'], jin: ['shellBreak', 'bossKiller'], riz: ['antiFog', 'regen'], gekka: ['antiAnchor', 'crit'], seira: ['antiBomb', 'guard'], kagura: ['shellBreak'], yomogi: ['regen'], minamo: ['antiAnchor'], lux: ['guard'] };
+const CABIL = { xmrou: ['antiShadow', 'crit'], xmshi: ['antiLight', 'guard'], xmkar: ['antiShadow', 'regen'], xmnox: ['antiShadow', 'bossKiller'], xmcoo: ['shellBreak'], xmrud: ['killBeast'], xmneo: ['antiLight'], gbpro: ['antiGlitch', 'killGacha'], gbsnp: ['antiFog', 'antiGlitch'], gbrhy: ['killGacha', 'regen'], gbpzl: ['antiGlitch', 'killGacha'], gbret: ['antiGlitch'], gbfgt: ['killGacha'], gbhea: ['antiFog'], gbstr: ['antiBomb'], garou: ['killTree', 'crit'], mizuchi: ['killBeast', 'guard'], mokuren: ['killDragon', 'regen'], seres: ['killGuard', 'antiAnchor'], beni: ['antiBomb', 'crit'], shion: ['guard', 'regen'], ibara: ['antiFog', 'shellBreak'], lumie: ['bossKiller', 'antiAnchor'], pom: ['antiBomb'], pukuru: ['guard'], futa: ['antiAnchor'], tomori: ['regen'], jin: ['shellBreak', 'bossKiller'], riz: ['antiFog', 'regen'], gekka: ['antiAnchor', 'crit'], seira: ['antiBomb', 'guard'], kagura: ['shellBreak'], yomogi: ['regen'], minamo: ['antiAnchor'], lux: ['guard'] };
 const abilOf = u => { const a = CABIL[u.id] || []; return CH[u.id].rar === 5 && !u.evo ? a.slice(0, 1) : a; };
 const GACHA = { one: 100, ten: 900, rate: { 5: .02, 4: .26, 3: .72 } };   /* (11/7) ★5は2%(山本さん) */
    /* D-082: 装備ガチャと同じ値段。10連は★4以上1体確定 */
@@ -142,8 +146,8 @@ syncParty();
 
 /* ---------- 絵 ---------- */
 let CHIBI = {}, PORT = {};
-import('./chibi.js?v=97').then(m => { CHIBI = m.C; renderNow(); }).catch(() => { });
-import('./portraits.js?v=97').then(m => { PORT = m.P; renderNow(); }).catch(() => { });
+import('./chibi.js?v=98').then(m => { CHIBI = m.C; renderNow(); }).catch(() => { });
+import('./portraits.js?v=98').then(m => { PORT = m.P; renderNow(); }).catch(() => { });
 const faceCache = {};
 /* (v84) 進化した★6は進化後の絵(jin6 など)。絵がまだないときは元の絵(D-112) */
 const evoArt = (id, evo, raw) => { const v = !raw && skinOf(id); if (v && PORT['skin_' + v]) return 'skin_' + v; return evo && PORT[id + '6'] ? id + '6' : id; };
@@ -1409,7 +1413,7 @@ function qHead(b, o) {
 }
 /* 出撃の板の上に出す絵(ステージの種類ごと) */
 function stageBg(st) {
-  const ex = ['banner-raid', 'ev-forest'], k = !st.ev ? CHBG[st.ch] : st.ev === 'exp' ? 'banner-exp' : st.ev === 'tower' ? 'banner-tower' : st.ev === 'raid' ? 'banner-raid' : st.ev === 'score' ? 'banner-score' : st.ev === 'ex' ? ex[st.bi] : st.ev === 'lev' ? LEVBG[A.LEV.boss] : st.ev === 'gbr' ? 'ev-gb' : null;
+  const ex = ['banner-raid', 'ev-forest'], k = !st.ev ? CHBG[st.ch] : st.ev === 'exp' ? 'banner-exp' : st.ev === 'tower' ? 'banner-tower' : st.ev === 'raid' ? 'banner-raid' : st.ev === 'score' ? 'banner-score' : st.ev === 'ex' ? ex[st.bi] : st.ev === 'lev' ? LEVBG[A.LEV.boss] : st.ev === 'gbr' ? 'ev-gb' : st.ev === 'xmr' ? 'ev-gb' : null;
   return k ? `background-image:linear-gradient(90deg,rgba(6,10,30,.85),rgba(6,10,30,.2) 70%),url(${UI}${k}.webp)` : `background:radial-gradient(90% 160% at 80% 50%,${elCol(st.el || '光')},${elDeep(st.el || '光')} 55%,#0a1236)`;
 }
 const svGem = (n, mx) => `<span class="sv">${Array.from({ length: mx || 5 }, (_, k) => `<i class="${k < n ? '' : 'o'}"></i>`).join('')}</span>`;
@@ -1613,6 +1617,8 @@ function renderEvents(b) {
   b.appendChild(BX);
   /* (11/10) ゲームバカの限定降臨 */
   { const j = A.STAGES.findIndex(st => st.ev === 'gbr'); if (j >= 0) { const st = A.STAGES[j]; /* (11/12) 山本さん「ここ何もないのがよくない、通常の降臨と同じ感じにして」: 大きいバナー・背景の絵・ボスの絵(Blenderで撮ったガチャ魔神)・下の説明の帯を、今週の降臨と同じ形で出す */const e = qBanner({ bg: 'ev-gb', sm: '限定降臨', tt: esc(st.n.replace('限定降臨 ', '')), boss: bossImg('gacha'), bar: `ゲーセンメダル <b>${st.gbm}</b> 枚・${esc((CH[GB_KESHIN] || {}).name || 'ソラ')}が仲間になることも`, label: st.n, onclick: () => goSheet(j, false, { rw: `勝つとゲーセンメダル ${st.gbm}枚・25%でガチャ魔神の化身` }) }); b.appendChild(e); } }
+  /* (12/7) クリスマスの限定降臨(週替わり・3体)。ボスの絵は Blender で撮ったもの(届くまでは前のボスの絵) */
+  { const j = A.STAGES.findIndex(st => st.ev === 'xmr'); if (j >= 0) { const st = A.STAGES[j], bi = ['reindeer', 'snow', 'santa'][st.xwk] || 'gacha'; const e = qBanner({ bg: 'ev-gb', sm: 'クリスマス限定降臨 ' + (st.xwk + 1) + '/3', tt: esc(st.n.replace('限定降臨 ', '')), boss: bossImg(bi) || bossImg('gacha'), bar: st.xwk === 2 ? `ツリーの飾り <b>2</b> 個・${esc((CH.xmnox || {}).name || 'ノクス')}が仲間になることも` : 'ツリーの飾り <b>2</b> 個', label: st.n, onclick: () => goSheet(j, false, { rw: st.xwk === 2 ? '勝つとツリーの飾り2個・25%でノクス(ブラックサンタの化身)' : '勝つとツリーの飾り2個' }) }); b.appendChild(e); } }
   /* いつものイベント: 経験値の竜の巣・宝珠の祭壇 */
   for (const { g, st } of evGroups()) {
     const op = evOpen(st), tiers = [0, 1, 2].map(t => { const j = evIdx(g, t), n = bitsN(S.stars[skey(j, false)] || 0); return `<i class="${n ? 'on' : ''}">${esc(A.STAGES[j].tn)}${n ? ' ' + '★'.repeat(n) : ''}</i>`; }).join('');
@@ -2312,25 +2318,32 @@ function simulate(u, gain) { let lv = u.lv, exp = u.exp + gain; const ml = maxLv
 /* (v109) 新しい8人は、絵(portraits.js)が入るまでガチャに出さない */
 const NEW8 = ['beni', 'shion', 'ibara', 'lumie', 'pom', 'pukuru', 'futa', 'tomori'];
 function pool(r) { return CHARS.filter(c => c.rar === r && !c.drop && !c.lim && (!NEW8.includes(c.id) || (A.PORT && A.PORT.img && A.PORT.img[c.id]))); }
-function rollOne(ban) { const x = Math.random(); const r = x < GACHA.rate[5] ? 5 : x < GACHA.rate[5] + GACHA.rate[4] ? 4 : 3; if (ban === 'gb') { const pk = gbPick(r); if (pk && Math.random() < GBG.share[r]) return pk; } const p = pool(r); return p[Math.floor(Math.random() * p.length)].id; }
+function rollOne(ban) { const x = Math.random(); const r = x < GACHA.rate[5] ? 5 : x < GACHA.rate[5] + GACHA.rate[4] ? 4 : 3; if (LIMS[ban]) { const pk = gbPick(r); if (pk && Math.random() < GBG.share[r]) return pk; } const p = pool(r); return p[Math.floor(Math.random() * p.length)].id; }
 const circleSVG = `<svg viewBox="0 0 200 200" fill="none" stroke="#f3d27a"><circle cx="100" cy="100" r="96" stroke-width=".8"/><circle cx="100" cy="100" r="88" stroke-width="2.2"/><circle cx="100" cy="100" r="70" stroke-width=".8" stroke-dasharray="2 4"/><circle cx="100" cy="100" r="44" stroke-width="1.4"/><path d="M100 12 176 144H24Z" stroke-width="1.1"/><path d="M100 188 24 56h152Z" stroke-width="1.1"/>${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `<circle cx="${100 + Math.cos(a) * 79}" cy="${100 + Math.sin(a) * 79}" r="${i % 3 ? 1.2 : 2.6}" fill="#f3d27a" stroke="none"/>`; }).join('')}</svg>`;
 /* (v114) ガチャの一覧。ほかのゲームと同じく「恒常」などとは書かず、ガチャごとに名前を付ける。
    限定ガチャを作るときは、ここに足すと下にガチャの切りかえが出る */
-const BANNERS = [{ id: 'std', name: '英雄召喚', en: 'HERO SUMMON' }, { id: 'gb', name: 'ゲーマー女子召喚', en: 'GAMER GIRLS', lim: 1 }];
+const BANNERS = [{ id: 'std', name: '英雄召喚', en: 'HERO SUMMON' }, { id: 'xm', name: '聖夜召喚', en: 'HOLY NIGHT', lim: 1 }, { id: 'gb', name: 'ゲーマー女子召喚', en: 'GAMER GIRLS', lim: 1 }];
 /* (11/10) ゲームバカイベントの限定ガチャ(山本さん): 1回150pt・10連1350pt・100回で★5のピックアップと交換。
    ピックアップは★5・★4・★3の1人ずつ。各レア度のうち share の割合でピックアップが出る。キャラの絵がそろうまでは「準備中」 */
-const GBG = { one: 150, ten: 1350, pity: 100, pick: { 5: ['gbpro', 'gbsnp', 'gbrhy'], 4: ['gbret', 'gbfgt', 'gbhea', 'gbstr'] }, share: { 5: .5, 4: .4 } };
+const GBG0 = { one: 150, ten: 1350, pity: 100, pick: { 5: ['gbpro', 'gbsnp', 'gbrhy'], 4: ['gbret', 'gbfgt', 'gbhea', 'gbstr'] }, share: { 5: .5, 4: .4 } };
+/* (12/7) クリスマスの限定ガチャ「聖夜召喚」(山本さん: 値段・天井・確率はゲームバカと同じ)。天井の交換ptは、ゲームバカのもの(S.lp)とは別に数える(S.lpx) */
+const XMG = { one: 150, ten: 1350, pity: 100, pick: { 5: ['xmrou', 'xmshi', 'xmkar'], 4: ['xmcoo', 'xmrud', 'xmneo'] }, share: { 5: .5, 4: .4 } };
+const xmBanOn = () => { try { if (HOST && HOST.xmOn) return !!HOST.xmOn(); } catch (e) { } return false; };
+const LIMS = { gb: { cfg: GBG0, on: () => gbBanOn(), title: 'ゲーマー女子 7人', ev: 'ゲームバカイベント', lpk: 'lp', cls: 'gbl', who: 'ゲーマー女子', drop: 'ソラは限定降臨「ガチャ魔神」' },
+  xm: { cfg: XMG, on: () => xmBanOn(), title: '聖夜の6人', ev: 'クリスマスイベント', lpk: 'lpx', cls: 'gbl xml', who: 'クリスマスの6人', drop: 'ノクスは限定降臨「ブラックサンタ」' } };
+let GBG = GBG0;
+const limOf = id => LIMS[id] || null, LPK = () => (LIMS[gaB] || LIMS.gb).lpk;
 const GB_KESHIN = 'gbpzl';   /* 限定降臨「ガチャ魔神」の化身 = ソラ */
 const gbBanOn = () => { try { if (HOST && HOST.gbOn) return !!HOST.gbOn(); } catch (e) { } const t = Date.now(); return t >= Date.UTC(2026, 10, 11, 6) && t < Date.UTC(2026, 10, 26, 6); };
 const gbPicks = r => (GBG.pick[r] || []).filter(id => CH[id] && A.PORT && A.PORT.img && A.PORT.img[id]);
 const gbPick = r => { const L = gbPicks(r); return L.length ? L[Math.floor(Math.random() * L.length)] : null; };
 const gbReady = () => gbPicks(5).length > 0 && gbPicks(4).length > 0;
-const banList = () => BANNERS.filter(b => !b.lim || gbBanOn());
+const banList = () => BANNERS.filter(b => !b.lim || (LIMS[b.id] && LIMS[b.id].on()));
 let gaSel = null, gaB = 'std';
 function renderGacha() {
   root.innerHTML = '';
   if (!banList().some(b => b.id === gaB)) gaB = 'std';
-  const bn = BANNERS.find(x => x.id === gaB) || BANNERS[0], LIM = gaB === 'gb';
+  const bn = BANNERS.find(x => x.id === gaB) || BANNERS[0], LIM = !!LIMS[gaB]; if (LIM) GBG = LIMS[gaB].cfg;
   if (LIM) return renderGbGacha(bn);
   const p5 = pool(5);
   if (!gaSel || !p5.some(c => c.id === gaSel)) gaSel = p5[gaI % p5.length].id;
@@ -2362,7 +2375,7 @@ function renderGacha() {
 /* ガチャの切りかえ(限定ガチャがあるときだけ) */
 function banTabs(w) { const L = banList(); if (L.length < 2) return; const t = h('div', 'gBan'); for (const b of L) { const e = h('button', 'gBt' + (b.id === gaB ? ' on' : '') + (b.lim ? ' lim' : ''), `${b.lim ? '<em>限定</em>' : ''}${esc(b.name)}`); e.type = 'button'; e.onclick = () => { if (b.id === gaB) return; gaB = b.id; gaSel = null; renderNow(); }; t.appendChild(e); } w.appendChild(t); }
 function renderGbGacha(bn) {
-  clearInterval(gaT); const w = h('div', 'aGa gbl'); root.appendChild(w); const ok = gbReady();
+  clearInterval(gaT); const LM = LIMS[gaB] || LIMS.gb; const w = h('div', 'aGa ' + LM.cls); root.appendChild(w); const ok = gbReady();
   w.innerHTML = `<div class="gbg"></div><div class="chars"></div>
     <div class="gLogo"><small>${esc(bn.en)}</small><b>${esc(bn.name)}</b></div><button class="gDt" type="button">詳細</button>
     <div class="gWho"></div><div class="gFs"></div>`;
@@ -2377,31 +2390,31 @@ function renderGbGacha(bn) {
     show(gaSel);
     if (!RM) gaT = setInterval(() => { if (TAB !== 'gacha' || root.hidden) return; swap(ids[(ids.indexOf(gaSel) + 1) % ids.length]); }, 3600);
   }
-  else who.innerHTML = '<b>ゲーマー女子 7人</b><span class="el">ピックアップ  ·  準備中</span>';
+  else who.innerHTML = `<b>${esc(LM.title)}</b><span class="el">ピックアップ  ·  準備中</span>`;
   w.querySelector('.gDt').onclick = rates;
   const bs = h('div', 'btns');
   const b1 = btn('sub', `1回召喚<small>${svg('pt', '0 0 16 16')}${GBG.one}</small>`, () => pull(1, GBG.one)), b10 = btn('shine', `10回召喚<small>${svg('pt', '0 0 16 16')}${GBG.ten.toLocaleString()}</small>`, () => pull(10, GBG.ten));
   if (!ok) { b1.disabled = b10.disabled = true; }
   bs.append(b1, b10); bs.insertAdjacentHTML('beforeend', ok ? '<em class="gK">★4以上1体確定</em>' : '<em class="gK">キャラの準備中です</em>');
-  const lp = S.lp || 0, pt = h('div', 'gPt', `<span>限定の交換pt <b>${lp}</b>/${GBG.pity}</span><span class="bar"><i style="width:${Math.min(100, lp / GBG.pity * 100)}%"></i></span>`), tr = btn('sm', '★5確定召喚', gbPityPull); tr.disabled = lp < GBG.pity || !gbPick(5); if (lp >= GBG.pity) pt.classList.add('ok'); pt.appendChild(tr); w.appendChild(pt);
+  const lp = S[LPK()] || 0, pt = h('div', 'gPt', `<span>限定の交換pt <b>${lp}</b>/${GBG.pity}</span><span class="bar"><i style="width:${Math.min(100, lp / GBG.pity * 100)}%"></i></span>`), tr = btn('sm', '★5確定召喚', gbPityPull); tr.disabled = lp < GBG.pity || !gbPick(5); if (lp >= GBG.pity) pt.classList.add('ok'); pt.appendChild(tr); w.appendChild(pt);
   /* (11/11) 限定セットDXを買った人: 無料の10連を1回 */
-  { let ts = 0; try { ts = HOST && HOST.gbTen ? +HOST.gbTen() || 0 : 0; } catch (e) { } if (ts && S.gbt10 !== ts && ok) { const fb = btn('shine', 'セットの無料10連を引く', () => { if (boxFull(10)) { boxFullAsk(10); return; } doPull(10, 0, false, ts); }); fb.style.cssText = 'display:block;width:calc(100% - 24px);margin:8px 12px 0'; w.appendChild(fb); } }
+  { let ts = 0; try { ts = HOST && HOST.gbTen ? +HOST.gbTen() || 0 : 0; } catch (e) { } if (ts && S.gbt10 !== ts && ok && gaB === 'gb') { const fb = btn('shine', 'セットの無料10連を引く', () => { if (boxFull(10)) { boxFullAsk(10); return; } doPull(10, 0, false, ts); }); fb.style.cssText = 'display:block;width:calc(100% - 24px);margin:8px 12px 0'; w.appendChild(fb); } }
   tkBtn(w, ok); w.appendChild(bs); banTabs(w);
 }
 /* (11/11 17時) 山本さん「天井選択式じゃなくて今出てる星5の中でランダムにして」「恒常ガチャに限定キャラ出したような感じだから、そもそもそのランダムでも恒常は出る」: えらぶ画面をやめる。このガチャで★5が出たときと同じ決め方(ピックアップか、英雄召喚と同じ★5か)で1人 */
-function gbPityPull() { const L = gbPicks(5); if (!L.length || (S.lp || 0) < GBG.pity) return; if (boxFull(1)) { boxFullAsk(1); return; }
+function gbPityPull() { const L = gbPicks(5), K = LPK(); if (!L.length || (S[K] || 0) < GBG.pity) return; if (boxFull(1)) { boxFullAsk(1); return; }
   modal('★5確定召喚', (b, close) => { b.innerHTML = `<p style="text-align:center">限定の交換ptを ${GBG.pity} 使って、<b>★5が必ず出る1回召喚</b>をします。<br><span style="font-size:12px">どの★5が出るかはランダムです(このガチャの★5と同じ: ピックアップ ${Math.round(GBG.share[5] * 100)}%・そのほかの★5 ${Math.round((1 - GBG.share[5]) * 100)}%)</span></p>`;
-    const r = h('div', 'orow'); r.style.padding = '0'; r.append(btn('sub', 'やめる', close), btn('shine', '召喚する', () => { close(); if ((S.lp || 0) < GBG.pity) return; S.lp -= GBG.pity; const pk = gbPick(5), p5 = pool(5), id = pk && (Math.random() < GBG.share[5] || !p5.length) ? pk : p5[Math.floor(Math.random() * p5.length)].id; const isNew = !S.units.some(u => u.id === id); const u = { u: S.next++, id, lv: 1, exp: 0, evo: 0 }; S.units.push(u); S.newIds.push(u.u); save(); summon([{ u, isNew }], 1, 0); })); b.appendChild(r); }); }
+    const r = h('div', 'orow'); r.style.padding = '0'; r.append(btn('sub', 'やめる', close), btn('shine', '召喚する', () => { close(); if ((S[K] || 0) < GBG.pity) return; S[K] -= GBG.pity; const pk = gbPick(5), p5 = pool(5), id = pk && (Math.random() < GBG.share[5] || !p5.length) ? pk : p5[Math.floor(Math.random() * p5.length)].id; const isNew = !S.units.some(u => u.id === id); const u = { u: S.next++, id, lv: 1, exp: 0, evo: 0 }; S.units.push(u); S.newIds.push(u.u); save(); summon([{ u, isNew }], 1, 0); })); b.appendChild(r); }); }
 function rates() {
-  if (gaB === 'gb') return gbRates();
+  if (LIMS[gaB]) return gbRates();
   modal(`${(BANNERS.find(x => x.id === gaB) || BANNERS[0]).name} の詳細`, (b, close) => {
     const row = r => { const p = pool(r), each = GACHA.rate[r] / p.length * 100; return `<div class="gRw"><p><b class="s${r}">${'★'.repeat(r)}</b> 合計 <b>${Math.round(GACHA.rate[r] * 100)}%</b><small>(1人あたり ${each.toFixed(2)}%)</small></p><div class="gIc">${p.map(c => { const f = faceURL(c.id, 0, 1); return `<span style="--ec:${elCol(c.el)}">${f ? `<img alt="" src="${f}">` : ''}<i>${esc(c.name)}</i></span>`; }).join('')}</div></div>`; };
     b.innerHTML = `<div class="gRs">${row(5)}${row(4)}${row(3)}</div><p class="onote">10回召喚は、★4以上が1体も出なかったとき、最後の1体が★4以上になります。<br>1回引くごとに交換ptが1たまり、${PITY}たまると★5が必ず出る1回召喚が引けます(どの★5かはランダム)。<br>かぶったキャラは強化や凸に使えます。${HOST ? '' : 'pt はテスト用です。'}</p>`;
     const r = h('div', 'orow'); r.style.padding = '0'; r.appendChild(btn('sub', '閉じる', close)); b.appendChild(r);
   });
 }
-function gbRates() { modal('ゲーマー女子召喚 の詳細', (b, close) => { const row = r => { const L = gbPicks(r), all = Math.round(GACHA.rate[r] * 1000) / 10, each = L.length ? GACHA.rate[r] * (GBG.share[r] || 0) / L.length * 100 : 0; return `<div class="gRw"><p><b class="s${r}">${'★'.repeat(r)}</b> 合計 <b>${all}%</b>${L.length ? `<small>(ピックアップ 1人あたり ${each.toFixed(2)}%)</small>` : ''}</p>${L.length ? `<div class="gIc">${L.map(id => { const c = CH[id], f = faceURL(id, 0, 1); return `<span style="--ec:${elCol(c.el)}">${f ? `<img alt="" src="${f}">` : ''}<i>${esc(c.name)}</i></span>`; }).join('')}</div>` : ''}</div>`; };
-  b.innerHTML = `<div class="gRs">${row(5)}${row(4)}${row(3)}</div><p class="onote">期間: ゲームバカイベントの間。1回 ${GBG.one}pt、10回 ${GBG.ten.toLocaleString()}pt。10回召喚は★4以上が1体確定。<br>この召喚を1回引くごとに限定の交換ptが1たまり、${GBG.pity}たまると、★5が必ず出る1回召喚が引けます(どの★5かはランダム。このガチャの★5と同じ出方)。ピックアップ以外は「英雄召喚」と同じキャラが出ます。ゲーマー女子はこの召喚だけで出ます(ソラは限定降臨「ガチャ魔神」でだけ仲間になります)。</p>`;
+function gbRates() { const LM = LIMS[gaB] || LIMS.gb, BN = BANNERS.find(x => x.id === gaB) || BANNERS[0]; modal(BN.name + ' の詳細', (b, close) => { const row = r => { const L = gbPicks(r), all = Math.round(GACHA.rate[r] * 1000) / 10, each = L.length ? GACHA.rate[r] * (GBG.share[r] || 0) / L.length * 100 : 0; return `<div class="gRw"><p><b class="s${r}">${'★'.repeat(r)}</b> 合計 <b>${all}%</b>${L.length ? `<small>(ピックアップ 1人あたり ${each.toFixed(2)}%)</small>` : ''}</p>${L.length ? `<div class="gIc">${L.map(id => { const c = CH[id], f = faceURL(id, 0, 1); return `<span style="--ec:${elCol(c.el)}">${f ? `<img alt="" src="${f}">` : ''}<i>${esc(c.name)}</i></span>`; }).join('')}</div>` : ''}</div>`; };
+  b.innerHTML = `<div class="gRs">${row(5)}${row(4)}${row(3)}</div><p class="onote">期間: ${LM.ev}の間。1回 ${GBG.one}pt、10回 ${GBG.ten.toLocaleString()}pt。10回召喚は★4以上が1体確定。<br>この召喚を1回引くごとに限定の交換ptが1たまり、${GBG.pity}たまると、★5が必ず出る1回召喚が引けます(どの★5かはランダム。このガチャの★5と同じ出方)。ピックアップ以外は「英雄召喚」と同じキャラが出ます。${LM.who}はこの召喚だけで出ます(${LM.drop}でだけ仲間になります)。</p>`;
   const r = h('div', 'orow'); r.style.padding = '0'; r.appendChild(btn('sub', '閉じる', close)); b.appendChild(r); }); }
 function pull(n, cost) {
   if (boxFull(n)) { boxFullAsk(n); return; }
@@ -2419,14 +2432,14 @@ function doPull(n, cost, free, gift, tk) {
   if (!free && boxFull(n)) { boxFullAsk(n); return; }
   /* (11/11) gift = 限定セットDXの無料10連(付いた時刻)。pt は使わず、使ったことを覚えておく */
   if (free) { if (!S.free10) return; S.free10 = 0; } else if (gift) { if (S.gbt10 === gift) return; S.gbt10 = gift; } else if (tk) { /* チケットはアプリ側でもう使ってある */ } else if (!ptSpend(cost, n)) { flash('ptが足りません'); return; } const got = [];
-  const lim = gaB === 'gb' && !free && gbReady(); const ids = []; for (let k = 0; k < n; k++) ids.push(rollOne(lim ? 'gb' : 0));
+  if (LIMS[gaB]) GBG = LIMS[gaB].cfg; const lim = !!LIMS[gaB] && !free && gbReady(); const ids = []; for (let k = 0; k < n; k++) ids.push(rollOne(lim ? gaB : 0));
   /* 無料の10回召喚は、編成の4人がそろうように、ちがうキャラが4人以上になるまで同じレア度で引き直す(確率は変えない) */
   const have = new Set(S.units.map(x => x.id));
   if (free) for (let g = 0; g < 50 && new Set([...have, ...ids]).size < 4; g++) { const j = ids.findIndex((id, k) => ids.indexOf(id) !== k); const p = pool(CH[ids[j]].rar); ids[j] = p[Math.floor(Math.random() * p.length)].id; }
   /* 10連は★4以上を1枠確定: 1つも無ければ最後を★4以上に引き直す(★5:★4 = 4:26) */
   if (n === 10 && !ids.some(id => CH[id].rar >= 4)) { const r = Math.random() < GACHA.rate[5] / (GACHA.rate[5] + GACHA.rate[4]) ? 5 : 4, p = pool(r), pk = lim && gbPick(r); ids[9] = pk && Math.random() < GBG.share[r] ? pk : p[Math.floor(Math.random() * p.length)].id; }
   for (const id of ids) { const isNew = !S.units.some(u => u.id === id); const u = { u: S.next++, id, lv: 1, exp: 0, evo: 0 }; S.units.push(u); S.newIds.push(u.u); got.push({ u, isNew }); }
-  if (lim) S.lp = (S.lp || 0) + n; else S.pity += n; dmFresh(); S.dm.gacha += n; fixTeam();
+  if (lim) S[LPK()] = (S[LPK()] || 0) + n; else S.pity += n; dmFresh(); S.dm.gacha += n; fixTeam();
   save(); summon(got, n, cost, free);
 }
 /* 召喚の演出: 魔法陣が回って光が集まる → 光の柱の色でレア度が先に分かる → カードがめくれる。押すと飛ばせる */
@@ -2732,10 +2745,11 @@ function onClearStage(st, info) {
   recWin(st, info);
   try { if (HOST && HOST.gb) HOST.gb(info.multi ? 'm' : 's', st.gbm || 0); } catch (e) { } /* (11/10) ゲームバカイベントのメダル(イベントのステージは決まった枚数) */
   if (info.multi) return multiClear(st, info);
-  if (st.ev === 'tower' || st.ev === 'raid' || st.ev === 'score' || st.ev === 'ex' || st.ev === 'lev' || st.ev === 'gbr') {
+  if (st.ev === 'tower' || st.ev === 'raid' || st.ev === 'score' || st.ev === 'ex' || st.ev === 'lev' || st.ev === 'gbr' || st.ev === 'xmr') {
     chFresh(); const rewards = []; let msg = '';
     if (st.ev === 'ex') { const key = st.bi + '-' + st.ti, first = !S.ex[key], R = EXRW[st.ti]; if (first) { S.ex[key] = 1; rewards.push(...exRw(R.f, st.el)); msg = `${A.EXB[st.bi].n}【${st.tier}】をはじめてクリア! ${st.ti < 2 ? '「' + A.EXT[st.ti + 1].n + '」が開きました。' : ''}`; } else { for (const r of exRw(R.r, st.el)) if (Math.random() < (r.p || 1)) rewards.push({ k: r.k, id: r.id, n: r.n }); msg = `${A.EXB[st.bi].n}【${st.tier}】に勝った! `; } }
     if (st.ev === 'gbr') { msg = `ゲーセンメダル ${st.gbm}枚。`; const kid = GB_KESHIN; if (CH[kid] && Math.random() < .25) { const isNew = !S.units.some(u => u.id === kid); const u = { u: S.next++, id: kid, lv: 1, exp: 0, evo: 0 }; S.units.push(u); S.newIds.push(u.u); msg += `${CH[kid].name}(ガチャ魔神の化身)が仲間になった!${isNew ? '' : '(かぶり)'} `; } }
+    if (st.ev === 'xmr') { msg = 'ツリーの飾り 2個。'; try { HOST && HOST.xmRaid && HOST.xmRaid(); } catch (e) { } if (st.xwk === 2 && CH.xmnox && Math.random() < .25) { const kid = 'xmnox', isNew = !S.units.some(u => u.id === kid); const u = { u: S.next++, id: kid, lv: 1, exp: 0, evo: 0 }; S.units.push(u); S.newIds.push(u.u); msg += `${CH[kid].name}(ブラックサンタの化身)が仲間になった!${isNew ? '' : '(かぶり)'} `; } }
     if (st.ev === 'lev' && st.gbm) { msg = `ゲーセンメダル ${st.gbm}枚。`; }
     else if (st.ev === 'lev') { const m = st.md[0] + Math.floor(Math.random() * (st.md[1] - st.md[0] + 1)); S.lev.medal += m; if (!S.lev.win[st.ti]) rewards.push({ k: 'pt', n: 100 }); S.lev.win[st.ti]++; msg = `イベントメダル ${m}枚(いま ${S.lev.medal}枚)。`; }
     if (st.ev === 'tower') { if (st.fl === S.tower.top + 1) { S.tower.top = st.fl; rewards.push(...towerRw(st.fl)); wmFresh(); S.wm.tower++; msg = st.fl + '階をクリア! '; } else msg = st.fl + '階(クリア済み)。'; }
