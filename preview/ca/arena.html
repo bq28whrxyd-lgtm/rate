@@ -522,7 +522,7 @@ Object.values(ROSTER).forEach(a=>{a.hp0=a.hp;a.atk0=a.atk});
 const RESK={jin:0,riz:1,gekka:2,seira:3,beni:4,shion:5,ibara:6,lumie:7,gbpro:8,gbsnp:9,gbrhy:10,gbpzl:11,xmrou:12,xmshi:13,xmkar:14,xmnox:15};   /* 共鳴技は★5の4人だけ。そのキャラが編成にいるときだけ出る */
 function slotOf(key){return ALLIES.findIndex(a=>a.key===key)}
 /* (v68) 大きなファイルの読み込みに失敗したら、少し待って3回までやり直す(スマホの回線が弱いときに絵が出なかったため) */
-function imp(p,n){n=n||0;if(!/\?/.test(p))p+='?v=98';return import(p+(n?'?r'+n+'_'+Date.now():'')).catch(e=>{if(n>=3)throw e;return new Promise(r=>setTimeout(r,800*(n+1))).then(()=>imp(p,n+1))})}
+function imp(p,n){n=n||0;if(!/\?/.test(p))p+='?v=99';return import(p+(n?'?r'+n+'_'+Date.now():'')).catch(e=>{if(n>=3)throw e;return new Promise(r=>setTimeout(r,800*(n+1))).then(()=>imp(p,n+1))})}
    /* (v1.3) レベルと進化の倍率は out.js が window.CA_PARTY に入れる。出撃のときに掛ける */
 /* (v0.3) 属性ごとの色(芯・体・ふち)と吸い込みの見た目の種類 k: 0炎 1木 2水 3光 */
 const ELP={炎:{c:0xfff1b8,b:0xff7426,e:0xb3200c,k:0},木:{c:0xeaffc8,b:0x58e07c,e:0x0e6e38,k:1},水:{c:0xe4fbff,b:0x45b4ff,e:0x1238b8,k:2},光:{c:0xfffbe6,b:0xffcf45,e:0xb86a08,k:3}};
@@ -2665,7 +2665,19 @@ function resFlash(x,z,col,lv,tint){lv=lv||2;if(fxSlow())lv=Math.max(1,lv-1);cros
 /* ===== (12/7) クリスマスイベントの限定キャラ7人(山本さんが決定): ★5 ロウカ・シズク・カリヨン、★4 クッキ・ルドル・ネオン、化身 ノクス。
    技の名前どおりの形にする(ろうそくの火・雪と聖歌・鐘の音の輪・奪ったプレゼント・めん棒・赤い鼻・電飾)。擬音は出さない ===== */
 const XMC={red:0xff5a4a,fl:0xffa040,gd:0xffd36a,wh:0xfff6e0,ice:0x9ad8ff,ic2:0xe6f8ff,vi:0xb8a0ff,bk:0x3a2a5a,gr:0x7ad86a,nl:0xfff27a};
+/* (12/9) 形のある小物: 金の大鐘(回転体)、黒い袋、プレゼント箱 */
+function xmBellMesh(){const P=[[0,1.25],[.18,1.24],[.32,1.12],[.42,.85],[.5,.4],[.66,0],[.92,-.42],[1.02,-.55],[.96,-.6],[0,-.6]].map(([x,y])=>new THREE.Vector2(x,y));
+  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.LatheGeometry(P,32),new THREE.MeshStandardMaterial({color:0xffcf5a,metalness:.85,roughness:.28,emissive:0x6a4510,emissiveIntensity:.6,side:THREE.DoubleSide}));g.add(m);
+  const cl=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),m.material);cl.position.y=-.72;g.add(cl);const rb=new THREE.Mesh(new THREE.TorusGeometry(.28,.07,8,20),new THREE.MeshStandardMaterial({color:0xd8283c,roughness:.5}));rb.position.y=1.32;g.add(rb);return g}
+function xmBoxMesh(col){const g=new THREE.Group(),bx=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshStandardMaterial({color:col,roughness:.45,emissive:col,emissiveIntensity:.25}));g.add(bx);
+  const gm=new THREE.MeshStandardMaterial({color:0xffd36a,metalness:.7,roughness:.3,emissive:0x5a3a08});for(const [sx,sz] of [[.52,.1],[.1,.52]]){const r=new THREE.Mesh(new THREE.BoxGeometry(sx,.52,sz),gm);g.add(r)}
+  const k=new THREE.Mesh(new THREE.TorusGeometry(.12,.04,6,14),gm);k.position.y=.3;g.add(k);return g}
+function xmSackMesh(){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(.9,24,18),new THREE.MeshStandardMaterial({color:0x241a34,roughness:.8,emissive:0x2a1050,emissiveIntensity:.35}));m.scale.set(1,1.15,1);g.add(m);
+  const n=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,.4,16),m.material);n.position.y=1.05;g.add(n);const t=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,20),new THREE.MeshStandardMaterial({color:0xc8c8d8,metalness:.9,roughness:.25}));t.rotation.x=Math.PI/2;t.position.y=1.0;g.add(t);return g}
 /* 飛ぶ光の玉(ろうそくの火・プレゼント・電飾の玉など)。from → to を弧を描いて飛び、着いたら cb */
+function xmBoxFly(x0,z0,x1,z1,col,dl,cb){const bx=xmBoxMesh(col);bx.visible=false;S.add(bx);let done=false;const dur=.45,h=3.2,sp=(Math.random()-.5)*12;
+  RFX.push({upd(t){const u=t-dl;if(u<0)return;bx.visible=true;const k=Math.min(1,u/dur),e=k*k;bx.position.set(x0+(x1-x0)*e,2.4+Math.sin(k*Math.PI)*h-(k>.6?(k-.6)*4:0),z0+(z1-z0)*e);bx.rotation.set(u*sp,u*7,u*sp*.5);bx.scale.setScalar(.9+.4*Math.sin(k*Math.PI));
+    if(Math.random()<.4){const q=spark(bx.position.x,bx.position.y,bx.position.z,0,.3,0,col,.14,.25,0,1);q.fl=1}if(k>=1&&!done){done=true;cb&&cb();return false}},clean(){S.remove(bx)}})}
 function xmFly(x0,z0,x1,z1,col,s,dl,dur,h,cb){const g=glowSpr(col,s),c=glowSpr(0xffffff,s*.45);g.visible=c.visible=false;let done=false;
   RFX.push({upd(t){const u=t-dl;if(u<0)return;g.visible=c.visible=true;const k=Math.min(1,u/dur),e=k*k*(3-2*k),y=.9+Math.sin(k*Math.PI)*h;const x=x0+(x1-x0)*e,z=z0+(z1-z0)*e;g.position.set(x,y,z);c.position.set(x,y,z);
     const fl=.85+.15*Math.sin(u*40);g.scale.setScalar(s*fl);if(Math.random()<.5){const q=spark(x,y,z,(Math.random()-.5)*.6,.4,(Math.random()-.5)*.6,col,.16,.3,-.5,1);q.fl=1}
@@ -2693,7 +2705,7 @@ function skXmChoir(si){const me=allyBody(si)||{x:0,z:3};const v=Math.round(G.hpM
   hitStop(.05);screenTint('saturate(.4) hue-rotate(-10deg) brightness(.95)',1500);tintFlash('rgba(200,240,255,.35)');
   for(let k=0;k<3;k++)later(k*.18,()=>{ringFx(me.x,me.z,.3,3.2+k*.6,.55,k%2?XMC.ic2:XMC.ice,.06);for(let j=0;j<2;j++)noteFly(me.x,me.z,k*2+j,1)});
   /* 雪: 盤面いっぱいに大きめの結晶がゆっくり */
-  for(let k=0;k<40;k++){const x=(Math.random()-.5)*CFG.R*1.9,z=(Math.random()-.5)*CFG.R*1.9;const q=spark(x,5+Math.random()*2,z,(Math.random()-.5)*.4,-1.6-Math.random(),(Math.random()-.5)*.4,k%3?XMC.ic2:0xffffff,.16+Math.random()*.1,2.4,0,0);q.fl=1}
+  for(let k=0;k<40;k++){const x=(Math.random()-.5)*CFG.R*1.9,z=(Math.random()-.5)*CFG.R*1.9;const q=spark(x,5+Math.random()*2,z,(Math.random()-.5)*.4,-1.6-Math.random(),(Math.random()-.5)*.4,k%3?XMC.ic2:0xffffff,.28+Math.random()*.16,2.4,0,0);q.fl=1}
   const E=G.bodies.filter(e=>e.alive&&(e.k==='enemy'||e.k==='boss'));
   E.forEach((e,i)=>later(.45+i*.06,()=>{if(!e.alive)return;e.cd+=2;num(e.x,1.8,e.z,'攻撃まで+2','txt');ringFx(e.x,e.z,2.2,.5,.45,XMC.ice,.08);ringFx(e.x,e.z,.3,1.5,.35,XMC.ic2,.12);
     for(let j=0;j<8;j++){const a=j/8*6.283;const q=spark(e.x+Math.cos(a)*.9,1.2,e.z+Math.sin(a)*.9,0,-.5,0,XMC.ic2,.2,.9,0,1);q.fl=1}}));
@@ -2704,7 +2716,7 @@ function skXmChoir(si){const me=allyBody(si)||{x:0,z:3};const v=Math.round(G.hpM
 function skXmBell(si){const me=allyBody(si)||{x:0,z:3};const K=ALLIES[si].atk,dm=[Math.round(50*K),Math.round(62*K),Math.round(80*K)],v=Math.round(G.hpMax*.1);
   hitStop(.04);screenTint('brightness(.7) saturate(1.15)',2200);tintFlash('rgba(255,225,140,.3)');
   /* 鐘(金の光の玉 + 縁の輪で鐘らしく見せる) */
-  const bell=glowSpr(XMC.gd,0),core=glowSpr(0xffffff,0);RFX.push({upd(t){const k=Math.min(1,t/.3),sw=Math.sin(t*9)*.25;bell.position.set(me.x+sw*.4,3.4,me.z);core.position.copy(bell.position);bell.scale.setScalar(3.8*k*(1+.08*Math.sin(t*18)));core.scale.setScalar(1.5*k);if(t>2.2)return false},clean(){rmSpr(bell);rmSpr(core)}});
+  const bm=xmBellMesh(),halo=glowSpr(XMC.gd,0);S.add(bm);RFX.push({upd(t){const k=Math.min(1,t/.3),out=t>1.9?Math.max(0,1-(t-1.9)/.3):1,hit=[.45,.87,1.29].some(h=>t>h&&t<h+.12),sw=Math.sin(t*7.5)*.38*Math.min(1,t/.4);bm.position.set(me.x,3.6+.2*Math.sin(t*2),me.z);bm.rotation.set(-.95,0,sw);bm.scale.setScalar(1.5*k*out*(hit?1.1:1));halo.position.set(me.x,3.4,me.z);halo.scale.setScalar((2.6+(hit?1.4:0))*k*out);if(t>2.2)return false},clean(){S.remove(bm);rmSpr(halo)}});
   for(let b=0;b<3;b++)later(.45+b*.42,()=>{if(G.over)return;G.shake=Math.max(G.shake,.18+b*.08);hitStop(.03+b*.015);
     ringFx(me.x,me.z,.4,CFG.R*1.9,.6,XMC.gd,.18-b*.03);ringFx(me.x,me.z,.3,CFG.R*1.4,.5,XMC.wh,.08);
     for(const f of foes()){const d=Math.hypot(f.x-me.x,f.z-me.z),dl=Math.min(.5,d/CFG.R*.35);later(dl,()=>{if(!f.alive)return;ringFx(f.x,f.z,.2,1.2,.22,XMC.gd,.14);stars(f.x,1,f.z,5,XMC.gd,3);hurt(f,dm[b],f.x,f.z)})}
@@ -2714,9 +2726,9 @@ function skXmBell(si){const me=allyBody(si)||{x:0,z:3};const K=ALLIES[si].atk,dm
 /* --- 化身 ノクス「奪われた聖夜」: 黒い袋が開く → 奪ったプレゼント(色とりどりの光)が敵に降って弾ける → 2つは光球になって場に残る --- */
 function skXmSack(si){const me=allyBody(si)||{x:0,z:3};const dm=Math.round(88*ALLIES[si].atk),COL=[XMC.red,XMC.gd,0x6ad8ff,0x8affb8,0xff8ad8];
   hitStop(.05);screenTint('brightness(.55) saturate(.8) hue-rotate(20deg)',1800);tintFlash('rgba(80,40,140,.35)');
-  const sk=glowSpr(XMC.bk,0,false);RFX.push({upd(t){const k=Math.min(1,t/.25);sk.position.set(me.x,2.2,me.z);sk.scale.setScalar(2.2*k*(t>.5?Math.max(0,1-(t-.5)*2):1));if(t>1)return false},clean(){rmSpr(sk)}});
+  const sk=xmSackMesh();S.add(sk);RFX.push({upd(t){const k=Math.min(1,t/.25),out=t>.75?Math.max(0,1-(t-.75)*3):1,pop=t>.35&&t<.5?1.15:1;sk.position.set(me.x,2.4,me.z);sk.rotation.y=t*1.5;sk.scale.setScalar(1.1*k*out*pop);if(t>1.2)return false},clean(){S.remove(sk)}});
   ringFx(me.x,me.z,.3,2.2,.4,XMC.vi,.1);for(let j=0;j<16;j++){const a=Math.random()*6.283;const q=spark(me.x,2.2,me.z,Math.cos(a)*3,2+Math.random()*2,Math.sin(a)*3,XMC.vi,.2,.6,2,1);q.fl=1}
-  let i=0;for(const f of foes()){for(let j=0;j<2;j++){const col=COL[(i+j)%COL.length],dl=.4+i*.05+j*.08;xmFly(me.x,me.z,f.x+(j-.5)*.5,f.z,col,.95,dl,.4,3,()=>{ringFx(f.x,f.z,.2,1.3,.25,col,.14);crossFlash(f.x,f.z,.7);stars(f.x,.8,f.z,6,col,3);if(f.alive)hurt(f,dm,f.x,f.z)})}i++}
+  let i=0;for(const f of foes()){for(let j=0;j<2;j++){const col=COL[(i+j)%COL.length],dl=.4+i*.05+j*.08;xmBoxFly(me.x,me.z,f.x+(j-.5)*.5,f.z,col,dl,()=>{ringFx(f.x,f.z,.2,1.3,.25,col,.14);crossFlash(f.x,f.z,.7);stars(f.x,.8,f.z,6,col,3);if(f.alive)hurt(f,dm,f.x,f.z)})}i++}
   if(LB.on&&LB.hp>0)xmFly(me.x,me.z,0,LBZ+3,XMC.gd,.9,.5,.45,3,()=>{if(LB.hp>0)lbDamage(dm*2,0,6,LBZ)});
   /* 光球が2つ残る */
   for(let k=0;k<2;k++){const p=freeSpot(me.x+(k?1.8:-1.8),me.z-1.4,.4);if(!p)continue;xmFly(me.x,me.z,p.x,p.z,XMC.gd,.7,.5+k*.12,.45,2.5,()=>{if(G.over)return;const o=addBody('orb',p.x,p.z,{el:'光'});o.mesh.position.set(p.x,0,p.z);ringFx(p.x,p.z,.2,1.2,.3,XMC.gd,.12)})}

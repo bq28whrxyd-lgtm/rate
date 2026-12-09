@@ -146,8 +146,8 @@ syncParty();
 
 /* ---------- 絵 ---------- */
 let CHIBI = {}, PORT = {};
-import('./chibi.js?v=98').then(m => { CHIBI = m.C; renderNow(); }).catch(() => { });
-import('./portraits.js?v=98').then(m => { PORT = m.P; renderNow(); }).catch(() => { });
+import('./chibi.js?v=99').then(m => { CHIBI = m.C; renderNow(); }).catch(() => { });
+import('./portraits.js?v=99').then(m => { PORT = m.P; renderNow(); }).catch(() => { });
 const faceCache = {};
 /* (v84) 進化した★6は進化後の絵(jin6 など)。絵がまだないときは元の絵(D-112) */
 const evoArt = (id, evo, raw) => { const v = !raw && skinOf(id); if (v && PORT['skin_' + v]) return 'skin_' + v; return evo && PORT[id + '6'] ? id + '6' : id; };
@@ -673,6 +673,10 @@ const CSS = `
 .aGa .gBt.on{background:linear-gradient(180deg,#fff2c2,#e8b54a);color:#2b1a02;border-color:transparent}.aGa .gBt.lim.on{background:linear-gradient(90deg,#59f0ff,#ff5ad8);color:#07070d}
 .aGa .gBt em{font-style:normal;font-size:10px;padding:1px 5px;border-radius:4px;background:#ff3b6b;color:#fff}
 .aGa.gbl .gbg{background:radial-gradient(60% 40% at 30% 30%,#ff5ad855,transparent),radial-gradient(60% 40% at 75% 60%,#36d6ff55,transparent),linear-gradient(180deg,#1a1236,#07070d)!important}
+/* (12/9) 聖夜召喚: 夜のイルミネーション(深い紺の夜空・暖かい金の光・雪)。ゲーミングの光(gbl)の上書き */
+.aGa.gbl.xml .gbg{background:radial-gradient(70% 45% at 50% 78%,#ffbf6a40,transparent 70%),radial-gradient(40% 25% at 22% 30%,#ffd36a26,transparent),radial-gradient(40% 25% at 80% 22%,#9ad8ff22,transparent),url(${UI}ev-xm.webp) center 30%/auto 62% no-repeat,linear-gradient(180deg,#0a1230,#060a1c)!important}
+.xml .gWho .gTi{color:#fff3cf;-webkit-text-stroke:3px #2a1606}
+
 .aGa .btns{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 68px);z-index:3;display:flex;gap:8px}
 .aGa .btns .aBtn{flex:1;min-height:52px;padding:5px 6px;font-size:15px}
 .aGa .btns .aBtn small{display:flex;align-items:center;justify-content:center;gap:3px;font:900 12px var(--zk)}
@@ -1413,7 +1417,7 @@ function qHead(b, o) {
 }
 /* 出撃の板の上に出す絵(ステージの種類ごと) */
 function stageBg(st) {
-  const ex = ['banner-raid', 'ev-forest'], k = !st.ev ? CHBG[st.ch] : st.ev === 'exp' ? 'banner-exp' : st.ev === 'tower' ? 'banner-tower' : st.ev === 'raid' ? 'banner-raid' : st.ev === 'score' ? 'banner-score' : st.ev === 'ex' ? ex[st.bi] : st.ev === 'lev' ? LEVBG[A.LEV.boss] : st.ev === 'gbr' ? 'ev-gb' : st.ev === 'xmr' ? 'ev-gb' : null;
+  const ex = ['banner-raid', 'ev-forest'], k = !st.ev ? CHBG[st.ch] : st.ev === 'exp' ? 'banner-exp' : st.ev === 'tower' ? 'banner-tower' : st.ev === 'raid' ? 'banner-raid' : st.ev === 'score' ? 'banner-score' : st.ev === 'ex' ? ex[st.bi] : st.ev === 'lev' ? LEVBG[A.LEV.boss] : st.ev === 'gbr' ? 'ev-gb' : st.ev === 'xmr' ? 'ev-xm' : null;
   return k ? `background-image:linear-gradient(90deg,rgba(6,10,30,.85),rgba(6,10,30,.2) 70%),url(${UI}${k}.webp)` : `background:radial-gradient(90% 160% at 80% 50%,${elCol(st.el || '光')},${elDeep(st.el || '光')} 55%,#0a1236)`;
 }
 const svGem = (n, mx) => `<span class="sv">${Array.from({ length: mx || 5 }, (_, k) => `<i class="${k < n ? '' : 'o'}"></i>`).join('')}</span>`;
@@ -1618,7 +1622,7 @@ function renderEvents(b) {
   /* (11/10) ゲームバカの限定降臨 */
   { const j = A.STAGES.findIndex(st => st.ev === 'gbr'); if (j >= 0) { const st = A.STAGES[j]; /* (11/12) 山本さん「ここ何もないのがよくない、通常の降臨と同じ感じにして」: 大きいバナー・背景の絵・ボスの絵(Blenderで撮ったガチャ魔神)・下の説明の帯を、今週の降臨と同じ形で出す */const e = qBanner({ bg: 'ev-gb', sm: '限定降臨', tt: esc(st.n.replace('限定降臨 ', '')), boss: bossImg('gacha'), bar: `ゲーセンメダル <b>${st.gbm}</b> 枚・${esc((CH[GB_KESHIN] || {}).name || 'ソラ')}が仲間になることも`, label: st.n, onclick: () => goSheet(j, false, { rw: `勝つとゲーセンメダル ${st.gbm}枚・25%でガチャ魔神の化身` }) }); b.appendChild(e); } }
   /* (12/7) クリスマスの限定降臨(週替わり・3体)。ボスの絵は Blender で撮ったもの(届くまでは前のボスの絵) */
-  { const j = A.STAGES.findIndex(st => st.ev === 'xmr'); if (j >= 0) { const st = A.STAGES[j], bi = ['reindeer', 'snow', 'santa'][st.xwk] || 'gacha'; const e = qBanner({ bg: 'ev-gb', sm: 'クリスマス限定降臨 ' + (st.xwk + 1) + '/3', tt: esc(st.n.replace('限定降臨 ', '')), boss: bossImg(bi) || bossImg('gacha'), bar: st.xwk === 2 ? `ツリーの飾り <b>2</b> 個・${esc((CH.xmnox || {}).name || 'ノクス')}が仲間になることも` : 'ツリーの飾り <b>2</b> 個', label: st.n, onclick: () => goSheet(j, false, { rw: st.xwk === 2 ? '勝つとツリーの飾り2個・25%でノクス(ブラックサンタの化身)' : '勝つとツリーの飾り2個' }) }); b.appendChild(e); } }
+  { const j = A.STAGES.findIndex(st => st.ev === 'xmr'); if (j >= 0) { const st = A.STAGES[j], bi = ['reindeer', 'snow', 'santa'][st.xwk] || 'gacha'; const e = qBanner({ bg: 'ev-xm', sm: 'クリスマス限定降臨 ' + (st.xwk + 1) + '/3', tt: esc(st.n.replace('限定降臨 ', '')), boss: bossImg(bi) || bossImg('gacha'), bar: st.xwk === 2 ? `ツリーの飾り <b>2</b> 個・${esc((CH.xmnox || {}).name || 'ノクス')}が仲間になることも` : 'ツリーの飾り <b>2</b> 個', label: st.n, onclick: () => goSheet(j, false, { rw: st.xwk === 2 ? '勝つとツリーの飾り2個・25%でノクス(ブラックサンタの化身)' : '勝つとツリーの飾り2個' }) }); b.appendChild(e); } }
   /* いつものイベント: 経験値の竜の巣・宝珠の祭壇 */
   for (const { g, st } of evGroups()) {
     const op = evOpen(st), tiers = [0, 1, 2].map(t => { const j = evIdx(g, t), n = bitsN(S.stars[skey(j, false)] || 0); return `<i class="${n ? 'on' : ''}">${esc(A.STAGES[j].tn)}${n ? ' ' + '★'.repeat(n) : ''}</i>`; }).join('');
